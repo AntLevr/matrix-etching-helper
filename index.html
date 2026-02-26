@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <title>基质蚀刻助手</title>
+  <style>
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial;
+      background: #f6f7fb;
+      margin: 0;
+      padding: 20px;
+    }
+    h1 { text-align: center; }
+    .container {
+      max-width: 1100px;
+      margin: 0 auto;
+    }
+    .tags {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 16px;
+      margin-bottom: 24px;
+    }
+    .tag-column {
+      background: #fff;
+      border-radius: 10px;
+      padding: 16px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+    }
+    .tag-column h2 {
+      margin-top: 0;
+      font-size: 18px;
+    }
+    .tag {
+      display: inline-block;
+      margin: 6px 6px 0 0;
+      padding: 6px 12px;
+      border-radius: 20px;
+      background: #eee;
+      cursor: pointer;
+      user-select: none;
+      transition: all 0.2s;
+    }
+    .tag.active {
+      background: #4f46e5;
+      color: #fff;
+    }
+    .results {
+      background: #fff;
+      border-radius: 10px;
+      padding: 16px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+    }
+    .weapon {
+      padding: 8px 0;
+      border-bottom: 1px solid #eee;
+    }
+    .weapon:last-child { border-bottom: none; }
+    .empty { color: #999; text-align: center; padding: 20px; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>基质蚀刻助手</h1>
+
+    <div class="tags">
+      <div class="tag-column" data-group="base">
+        <h2>基础属性</h2>
+        <div class="tag">敏捷</div>
+        <div class="tag">力量</div>
+        <div class="tag">意志</div>
+        <div class="tag">智识</div>
+        <div class="tag">主能力</div>
+      </div>
+
+      <div class="tag-column" data-group="extra">
+        <h2>附加属性</h2>
+        <div class="tag">攻击</div>
+        <div class="tag">灼热</div>
+        <div class="tag">电磁</div>
+        <div class="tag">寒冷</div>
+        <div class="tag">自然</div>
+        <div class="tag">源石技艺</div>
+        <div class="tag">终结技效率</div>
+        <div class="tag">法术</div>
+        <div class="tag">暴击</div>
+        <div class="tag">物理</div>
+        <div class="tag">生命</div>
+        <div class="tag">治疗</div>
+      </div>
+
+      <div class="tag-column" data-group="skill">
+        <h2>技能属性</h2>
+        <div class="tag">附术</div>
+        <div class="tag">强攻</div>
+        <div class="tag">压制</div>
+        <div class="tag">追袭</div>
+        <div class="tag">粉碎</div>
+        <div class="tag">巧技</div>
+        <div class="tag">迸发</div>
+        <div class="tag">流转</div>
+        <div class="tag">效益</div>
+        <div class="tag">夜幕</div>
+        <div class="tag">残暴</div>
+        <div class="tag">医疗</div>
+        <div class="tag">切骨</div>
+      </div>
+    </div>
+
+    <div class="results" id="results"></div>
+  </div>
+
+  <script>
+    const weapons = [
+      { name: "宏愿", base: "敏捷", extra: "攻击", skill: "附术" },
+      { name: "不知归", base: "意志", extra: "攻击", skill: "流转" },
+      { name: "熔铸火焰", base: "智识", extra: "攻击", skill: "夜幕" },
+      { name: "黯色火炬", base: "智识", extra: "灼热", skill: "附术" },
+      { name: "扶摇", base: "主能力", extra: "暴击", skill: "夜幕" },
+      { name: "热熔切割器", base: "意志", extra: "攻击", skill: "流转" },
+      { name: "显赫声名", base: "主能力", extra: "物理", skill: "残暴" },
+      { name: "白夜新星", base: "主能力", extra: "源石技艺", skill: "附术" },
+      { name: "大雷斑", base: "力量", extra: "生命", skill: "医疗" },
+      { name: "赫拉芬格", base: "力量", extra: "攻击", skill: "迸发" },
+      { name: "典范", base: "主能力", extra: "攻击", skill: "压制" },
+      { name: "昔日精品", base: "意志", extra: "生命", skill: "效益" },
+      { name: "破碎君王", base: "力量", extra: "暴击", skill: "粉碎" },
+      { name: "负山", base: "敏捷", extra: "物理", skill: "效益" },
+      { name: "骁勇", base: "敏捷", extra: "物理", skill: "巧技" },
+      { name: "J.E.T", base: "主能力", extra: "攻击", skill: "压制" },
+      { name: "艺术暴君", base: "智识", extra: "暴击", skill: "切骨" },
+      { name: "领航者", base: "智识", extra: "寒冷", skill: "附术" },
+      { name: "楔子", base: "主能力", extra: "暴击", skill: "附术" },
+      { name: "同类相食", base: "主能力", extra: "法术", skill: "附术" },
+      { name: "使命必达", base: "意志", extra: "终结技效率", skill: "追袭" },
+      { name: "沧溟星梦", base: "智识", extra: "治疗", skill: "附术" },
+      { name: "作品蚀迹", base: "意志", extra: "自然", skill: "压制" },
+      { name: "爆破单元", base: "主能力", extra: "源石技艺", skill: "迸发" },
+      { name: "遗忘", base: "智识", extra: "法术", skill: "夜幕" },
+      { name: "骑士精神", base: "意志", extra: "生命", skill: "医疗" }
+    ];
+
+    const selected = { base: null, extra: null, skill: null };
+
+    document.querySelectorAll('.tag-column').forEach(column => {
+      const group = column.dataset.group;
+      column.querySelectorAll('.tag').forEach(tag => {
+        tag.addEventListener('click', () => {
+          column.querySelectorAll('.tag').forEach(t => t.classList.remove('active'));
+          if (selected[group] === tag.textContent) {
+            selected[group] = null;
+          } else {
+            tag.classList.add('active');
+            selected[group] = tag.textContent;
+          }
+          render();
+        });
+      });
+    });
+
+    function render() {
+      const resultDiv = document.getElementById('results');
+      const filtered = weapons.filter(w => {
+        return (!selected.base || w.base === selected.base)
+          && (!selected.extra || w.extra === selected.extra)
+          && (!selected.skill || w.skill === selected.skill);
+      });
+
+      if (filtered.length === 0) {
+        resultDiv.innerHTML = '<div class="empty">没有符合条件的武器</div>';
+        return;
+      }
+
+      resultDiv.innerHTML = filtered.map(w =>
+        `<div class="weapon"><strong>${w.name}</strong> —— ${w.base} / ${w.extra} / ${w.skill}</div>`
+      ).join('');
+    }
+
+    render();
+  </script>
+</body>
+</html>
